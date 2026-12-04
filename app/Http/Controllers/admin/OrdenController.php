@@ -798,92 +798,97 @@ class OrdenController extends Controller
    
 
     public function print_ticket_png($id_orden){   
-        // este codigo funciona en produccion
-        $datos = DB::table('vw_boleta')->where('id_orden', $id_orden)->orderBy('numeracion')->get();
-        $procedencia = strtoupper(str_replace(' ', '_', trim((string) ($datos[0]->procedencia ?? ''))));
-        $infoLocal = DB::table('info_locales')->whereNull('deleted_at')->get()->first(function ($local) use ($procedencia) {
-            return strtoupper(str_replace(' ', '_', trim((string) ($local->local ?? '')))) === $procedencia;
-        });
-        if (!$infoLocal) { abort(404, 'No hay información configurada para el local '.$procedencia.'.'); }
-        $telefonoLocal = trim((string) ($infoLocal->telefono ?? ''));
-        if (!empty($infoLocal->celular)) { $telefonoLocal .= ($telefonoLocal !== '' ? ' - ' : '').$infoLocal->celular; }
-        if (!empty($infoLocal->celular2)) { $telefonoLocal .= ($telefonoLocal !== '' ? ' - ' : '').$infoLocal->celular2; }
-        //Dimensiones en píxeles para una imagen de 62mm x 100mm a 150 DPI
-        $width = 366;
-        $height = 590;
+        // este codigo funciona en produccion-------------------------------------------------------------------------------------------------------------------
+        // $datos = DB::table('vw_boleta')->where('id_orden', $id_orden)->orderBy('numeracion')->get();
+        // $orden = $datos->first();
+        // abort_if(!$orden, 404, 'Orden no encontrada: ' . $id_orden);
 
-        //Crear una instancia de la imagen
-        $img = Image::canvas($width, $height, '#ffffff');
+        // // Datos del local
+        // $clave = strtoupper(str_replace([' ', '_'], '', trim((string) $orden->procedencia)));
+        // $local = DB::table('info_locales')
+        //     ->whereNull('deleted_at')
+        //     ->get()
+        //     ->first(function ($l) use ($clave) {
+        //         return strtoupper(str_replace([' ', '_'], '', trim((string) $l->local))) === $clave;
+        //     });
 
-        $overlayImagePath = url('smartadmin/dist/img/DC_PNG.jpg');//'https://' . $domain . '/smartadmin/dist/img/DC_PNG.jpg';//public_path('smartadmin/dist/img/DC_PNG.jpg');
-        $overlayImage = Image::make($overlayImagePath)->resize(335, 95); 
-        $img->insert($overlayImage, 'top-left', 16, 20);
+        // $direccion = strtoupper(trim((string) ($local->direccion ?? '')));
+        // $telefonos = implode(' - ', array_filter([$local->telefono ?? null, $local->celular ?? null, $local->celular2 ?? null]));
 
-        $direccion = wordwrap(utf8_decode((string) $infoLocal->direccion), 45, "\n", true);
-        $lineasDireccion = explode("\n", $direccion);
-        foreach ($lineasDireccion as $indice => $lineaDireccion) {
-            $anchoLinea = strlen($lineaDireccion) * imagefontwidth(3);
-            $xDireccion = max(0, ($width - $anchoLinea) / 2);
-            $img->text($lineaDireccion, $xDireccion, 140 + ($indice * 17), function($font){$font->file(3); });
-        }
-        $desplazamientoDireccion = max(0, (count($lineasDireccion) - 2) * 17);
-        $img->text(utf8_decode($telefonoLocal), 20, 174 + $desplazamientoDireccion, function($font){$font->file(3); });
-        
-        $img->text('Cliente:', 140, 194 + $desplazamientoDireccion, function($font){$font->file(5); });
+        // //Dimensiones en píxeles para una imagen de 62mm x 100mm a 150 DPI
+        // $width = 366;
+        // $height = 590;
 
-        $text = utf8_decode($datos[0]->cliente);
-        $fontSize = 18;
-        $yPosition = 200 + $desplazamientoDireccion; // Ajusta esta posición según tus necesidades      
-        $tempImg = Image::canvas(1, 1);
-        $tempImg->text($text, 0, 0, function($font) use ($fontSize) {
-            $font->file(5);
-            $font->size($fontSize);
-        });
-        $textWidth = strlen($text)*10;
-        $xPosition = ($width - $textWidth)/2;
+        // //Crear una instancia de la imagen
+        // $img = Image::canvas($width, $height, '#ffffff');
 
-        $img->text($text, $xPosition, $yPosition, function($font) use ($fontSize) {
-            $font->file(5);
-            $font->size($fontSize);
-            $font->color('#000000'); // Color del texto
-            $font->align('left'); // Alineación horizontal (ya no se necesita centrado aquí)
-            $font->valign('top'); // Alineación vertical desde arriba
-        });
-        
-       
-        $img->text('Cod. Orden :  '.$datos[0]->codigo_orden, 16, 235 + $desplazamientoDireccion, function($font){ $font->file(3); });
-        $img->text('Fecha Creacion:  ' .date('d-m-Y', strtotime($datos[0]->fch_create)), 16, 252 + $desplazamientoDireccion, function($font){ $font->file(3); });
-        $img->text('Fecha Imp.: ' .date('d-m-Y'). '   Hora: ' .date('H:i'), 16, 269 + $desplazamientoDireccion, function($font){ $font->file(3); });
-        $img->text('Recepcionista:  ' .utf8_decode($datos[0]->name), 16, 286 + $desplazamientoDireccion, function($font){ $font->file(3); });
-        $img->text('Telf. Cliente:  ' .utf8_decode($datos[0]->telefono), 16, 303 + $desplazamientoDireccion, function($font){ $font->file(3); });
-      
-        $link_qr=url('/print_boleta/'.$datos[0]->id_orden);
-        $overlayImage = Image::make("https://image-charts.com/chart?chs=180x180&cht=qr&chl=".urlencode($link_qr))->resize(220, 220); 
-        $img->insert($overlayImage, '', 75, 313 + $desplazamientoDireccion);
+        // // Calcula la X para centrar un texto según su largo y la fuente
+        // $x = function ($texto, $fuente) use ($width) {
+        //     return max(0, ($width - strlen($texto) * imagefontwidth($fuente)) / 2);
+        // };
 
-        $overlayImagePath = url('smartadmin/dist/img/FONDO_QR.png');//'https://' . $domain . '/smartadmin/dist/img/FONDO_QR.png';//public_path('smartadmin/dist/img/FONDO_QR.png');
-        $overlayImage = Image::make($overlayImagePath)->resize(230, 225); 
-        $img->insert($overlayImage, '', 70, 310 + $desplazamientoDireccion);
+        // // Logo
+        // $overlayImage = Image::make(url('smartadmin/dist/img/DC_PNG.jpg'))->resize(335, 95);
+        // $img->insert($overlayImage, 'top-left', 16, 20);
 
-        $img->text('Gracias por su preferencia', 50, 570 + $desplazamientoDireccion, function($font){ $font->file(2); });
-        
-    
-        $directory = base_path('public_html/storage/qr/');//'https://' . $domain . '/storage/qr/'; //public_path('storage/qr/');      
-        if (!File::exists($directory)) {
-            File::makeDirectory($directory, 0755, true);
-        }
-                
-        $filePath = $directory . 'QR_generada_'.$datos[0]->codigo_orden.'.png';
-        
-        $img->save($filePath);
-        $imageData = (string) $img->encode('png');
-        return response($imageData, 200)
-            ->header('Content-Type', 'image/png')
-            ->header('Content-Disposition', "attachment; filename=QR_generada_".$datos[0]->codigo_orden.".png");
+        // // Dirección y teléfonos (centrados)
+        // $y = 140;
+        // foreach (explode("\n", wordwrap(utf8_decode($direccion), 45, "\n", true)) as $linea) {
+        //     $img->text($linea, $x($linea, 3), $y, function($font){ $font->file(3); $font->color('#555555'); });
+        //     $y += 17;
+        // }
+        // $t = utf8_decode($telefonos);
+        // $img->text($t, $x($t, 3), $y, function($font){ $font->file(3); $font->color('#555555'); });
+
+        // // Cliente (centrado)
+        // $y += 28;
+        // $img->text('Cliente:', $x('Cliente:', 5), $y, function($font){ $font->file(5); $font->color('#000000'); });
+        // $y += 20;
+        // $cliente = utf8_decode($orden->cliente);
+        // $img->text($cliente, $x($cliente, 5), $y, function($font){ $font->file(5); $font->color('#555555'); });
+
+        // // Datos de la orden (alineados a la izquierda: título en negro, valor en gris)
+        // $y += 35;
+        // $filas = [
+        //     ['Cod. Orden :',      $orden->codigo_orden],
+        //     ['Fecha Creacion:',   date('d-m-Y', strtotime($orden->fch_create))],
+        //     ['Fecha Imp.:',       date('d-m-Y') . '  Hora: ' . date('H:i')],
+        //     ['Asesor:',           utf8_decode($orden->usuario)],
+        //     ['Telf. Cliente:',    utf8_decode($orden->telefono)],
+        // ];
+        // foreach ($filas as $fila) {
+        //     $img->text($fila[0], 16, $y, function($font){ $font->file(3); $font->color('#000000'); });
+        //     $img->text($fila[1], 16 + (strlen($fila[0]) + 2) * imagefontwidth(3), $y, function($font){ $font->file(3); $font->color('#555555'); });
+        //     $y += 17;
+        // }
+
+        // // QR (centrado)
+        // $link_qr = url('/print_proforma/' . $orden->id_orden);
+        // $overlayImage = Image::make("https://image-charts.com/chart?chs=180x180&cht=qr&chl=" . urlencode($link_qr))->resize(220, 220);
+        // $img->insert($overlayImage, '', 75, $y + 13);
+
+        // $overlayImage = Image::make(url('smartadmin/dist/img/FONDO_QR.png'))->resize(230, 225);
+        // $img->insert($overlayImage, '', 70, $y + 10);
+
+        // // Pie (centrado)
+        // $img->text('Gracias por su preferencia', $x('Gracias por su preferencia', 2), $y + 245, function($font){ $font->file(2); });
+
+        // $directory = base_path('public_html/storage/qr/');
+        // if (!File::exists($directory)) {
+        //     File::makeDirectory($directory, 0755, true);
+        // }
+
+        // $filePath = $directory . 'QR_generada_' . $orden->codigo_orden . '.png';
+
+        // $img->save($filePath);
+        // $imageData = (string) $img->encode('png');
+        // return response($imageData, 200)
+        //     ->header('Content-Type', 'image/png')
+        //     ->header('Content-Disposition', "attachment; filename=QR_generada_" . $orden->codigo_orden . ".png");
 
 
 
-        // este codigo funciona en localhost
+        // este codigo funciona en localhost--------------------------------------------------------------------------------------------------------------------------------------
         // $datos = DB::table('vw_boleta')->where('id_orden', $id_orden)->orderBy('numeracion')->get();
         // $procedencia = strtoupper(str_replace(' ', '_', trim((string) ($datos[0]->procedencia ?? ''))));
         // $infoLocal = DB::table('info_locales')
@@ -955,7 +960,7 @@ class OrdenController extends Controller
         // $img->text('Asesor:  ' .utf8_decode($datos[0]->usuario), 16, 286 + $desplazamientoDireccion, function($font){ $font->file(3); });
         // $img->text('Telf. Cliente:  ' .utf8_decode($datos[0]->telefono), 16, 303 + $desplazamientoDireccion, function($font){ $font->file(3); });
       
-        // $link_qr=url('/print_boleta/'.$datos[0]->id_orden);
+        // $link_qr=url('/print_proforma/'.$datos[0]->id_orden);
         // $overlayImage = Image::make("https://image-charts.com/chart?chs=180x180&cht=qr&chl=".urlencode($link_qr))->resize(220, 220); 
         // $img->insert($overlayImage, '', 75, 313 + $desplazamientoDireccion);
 
@@ -1060,7 +1065,7 @@ class OrdenController extends Controller
             $lineaAjustada('Telf. Cliente: '.$datos[0]->telefono, 60, 7, 5, '', 'L');
 
             //$link_qr="https://dhymarkperu.com/print_boleta/".encrypt($datos[0]->id_orden);
-            $link_qr=url('/print_boleta/'.$datos[0]->id_orden);
+            $link_qr=url('/print_proforma/'.$datos[0]->id_orden);
             $qrMaxY = 97;
             $qrY = $this->fpdf->GetY() + 1;
             $qrSize = min(36, $qrMaxY - $qrY);
