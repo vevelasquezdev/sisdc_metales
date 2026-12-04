@@ -182,6 +182,7 @@ class OrdenController extends Controller
             'precio_total' => $precioTotal,
             'saldo' => $saldo,
             'fecha_emision' => now()->format('d-m-Y H:i'),
+            'fecha_hora_entrega' => date('d-m-Y', strtotime($datos[0]->fecha_entrega))." ".$datos[0]->hora_entrega,
         ]);
         $pdf->setPaper('A4', 'portrait');
 

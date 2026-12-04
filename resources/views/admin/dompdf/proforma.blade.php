@@ -302,6 +302,10 @@
                             <td class="data-label">Email:</td>
                             <td>{{ $datos[0]->email ?? '' }}</td>
                         </tr>
+                        <tr>
+                            <td class="data-label">Fecha entrega:</td>
+                            <td>{{ $fecha_hora_entrega ?? '' }}</td>
+                        </tr>
                     </table>
                 </div>
             </td>
