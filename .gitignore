@@ -11,3 +11,23 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+
+# Backups de base de datos (contienen datos reales)
+*.backup
+*.dump
+*.sql
+*.sql.gz
+
+# Logs del hosting y errores de PHP
+/logs
+/public/php_errorlog
+*.log
+
+# Temporales de Laravel Excel
+/storage/framework/laravel-excel
+
+# Editor / sistema
+.idea
+.vscode
+Thumbs.db
+.DS_Store
