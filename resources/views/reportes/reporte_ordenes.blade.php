@@ -60,6 +60,8 @@
                                     <th>Estado</th>
                                     <th>Usuario</th>
                                     <th>Fecha</th>
+                                    <th>F. Entrega</th>
+                                    <th>Entregado</th>
                                 </tr>
                             </thead>                    
                         </table>                                             
@@ -112,6 +114,8 @@ $(function () {
             {data: 'pagado',searchable: false},
             {data: 'usuario',searchable: false},
             {data: 'fecha_creacion',searchable: false},
+            {data: 'fecha_entrega',searchable: false},
+            {data: 'entrega',searchable: false},
         ],        
         dom: dom_buttons_table,
         buttons: [{
