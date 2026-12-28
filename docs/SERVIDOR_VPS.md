@@ -326,9 +326,11 @@ systemctl restart php7.4-fpm
 | Qué | ¿Backup? | Motivo |
 |---|---|---|
 | Base de datos | ✅ | Todos los datos |
-| `storage/app/public` | ✅ | Imágenes de órdenes, cotizaciones, **PDF y planos CAD (.dwg) de productos**, fotos de usuarios, QR de pago. **No están en git ni en la base de datos** (la base solo guarda el nombre del archivo) |
+| `storage` (sin `storage/framework`) | ✅ | Incluye `storage/app/public` = `public/storage`: imágenes de órdenes, cotizaciones, **PDF y planos CAD (.dwg) de productos**, fotos de usuarios, QR de pago. **No están en git ni en la base de datos** (la base solo guarda el nombre del archivo). También incluye los logs |
 | `.env` | ✅ | Contraseñas y `APP_KEY`; no está en git |
-| Código, `vendor/`, `storage/logs`, `storage/framework` | ❌ | Están en git o se regeneran |
+| Código, `vendor/`, `storage/framework` | ❌ | Están en git o se regeneran |
+
+En el servidor, `public/storage` es un **enlace** a `storage/app/public`. Al respaldar `storage` ya se incluyen esos archivos; no hace falta respaldar `public/storage` aparte.
 
 ### Script diario (en el servidor se conservan los 3 últimos)
 
@@ -338,19 +340,33 @@ systemctl restart php7.4-fpm
 #!/bin/bash
 set -e
 FECHA=$(date +%Y-%m-%d_%H%M)
+APP=/var/www/dc_mecanica
 DEST=/root/backups
 mkdir -p $DEST
+
+# 1. Base de datos
 sudo -u postgres pg_dump -Fc dc_mecanica > $DEST/dc_mecanica_db_$FECHA.backup
-tar -czf $DEST/dc_mecanica_archivos_$FECHA.tar.gz -C /var/www/dc_mecanica storage/app/public .env
+
+# 2. Archivos: storage + .env (+ public/storage si es carpeta real y no enlace)
+EXTRA=""
+if [ -d $APP/public/storage ] && [ ! -L $APP/public/storage ]; then EXTRA="public/storage"; fi
+tar -czf $DEST/dc_mecanica_archivos_$FECHA.tar.gz -C $APP --exclude=storage/framework storage .env $EXTRA
+
+# 3. Conservar solo los 3 ultimos de cada tipo
 ls -1t $DEST/dc_mecanica_db_*.backup | tail -n +4 | xargs -r rm -f
 ls -1t $DEST/dc_mecanica_archivos_*.tar.gz | tail -n +4 | xargs -r rm -f
+
+echo "$(date '+%Y-%m-%d %H:%M') backup OK" >> $DEST/backup.log
 ```
 
 ```bash
 chmod 700 /root/backup_dc.sh
 /root/backup_dc.sh && ls -lh /root/backups
-(crontab -l 2>/dev/null; echo "0 2 * * * /root/backup_dc.sh") | crontab -
+(crontab -l 2>/dev/null | grep -v backup_dc.sh; echo "0 23 * * * /root/backup_dc.sh >> /root/backups/backup.log 2>&1") | crontab -
+crontab -l
 ```
+
+La hora del cron es la del servidor (America/Lima). `0 23 * * *` = todos los días a las 11:00 p. m. El historial queda en `/root/backups/backup.log`.
 
 ### Copia fuera del servidor (desde la PC)
 
@@ -453,7 +469,7 @@ systemctl status nginx php7.4-fpm postgresql --no-pager
 
 - [ ] Probar todo en `https://prueba.sdcmetales.com` (PDF, Excel, QR, boleta PNG, subidas).
 - [ ] Copiar los archivos subidos de SiteGround (`public/storage`) al servidor.
-- [ ] Crear el script de backup y el cron; automatizar la copia a la PC o a Google Drive.
+- [ ] Automatizar la copia de los backups a la PC o a Google Drive.
 - [ ] Confirmar si el repositorio de GitHub es privado. Si es público, limpiar del historial el backup y los logs (`git filter-repo` + force push).
 - [ ] Decidir el proveedor definitivo (Hostinger KVM 2) y la fecha de migración del dominio principal.
 - [ ] Al terminar con Vultr: descargar los backups y luego **Destroy**.

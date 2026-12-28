@@ -68,8 +68,8 @@ Route::post('/logout-ip', function (Request $request) {
 })->name('logout-ip');
 
 
-Route::middleware([])->group(function () {
-// Route::middleware(['check.local.ip'])->group(function () {
+// Route::middleware([])->group(function () {
+Route::middleware(['check.local.ip'])->group(function () {
   
     Route::get('/login', function () {
         return view('auth.login'); 
