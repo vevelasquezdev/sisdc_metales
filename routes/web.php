@@ -47,10 +47,10 @@ Route::get('/admin-'.date('d-m-Y'), function (Request $request) {
 
 
 Route::post('/check-password', function (Request $request) {
-    $password = $request->input('password');
-    $correctPassword = 'sdc_123Cuatro+';
+    $password = (string) $request->input('password');
+    $correctPassword = (string) config('app.access_ip_password');
 
-    if ($password === $correctPassword) {
+    if ($correctPassword !== '' && hash_equals($correctPassword, $password)) {
         $request->session()->put('authenticatedIp', true);
         return redirect()->route('protected-content');
     } else {

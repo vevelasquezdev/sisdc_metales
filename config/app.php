@@ -3,6 +3,11 @@
 return [
 
     /*
+    | Contraseña del panel de acceso por IP publica (se define en .env)
+    */
+    'access_ip_password' => env('ACCESS_IP_PASSWORD'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Name
     |--------------------------------------------------------------------------

@@ -1,0 +1,7 @@
+.git
+node_modules
+storage/logs
+logs
+*.backup
+*.dump
+*.sql

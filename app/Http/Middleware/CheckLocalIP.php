@@ -17,12 +17,10 @@ class CheckLocalIP
      */
     public function handle(Request $request, Closure $next)
     {
-        // Lista de IPs permitidas
-        // $allowedIps = [
-        //     //'127.0.0.1',
-        //     '179.7.181.97',
-            
-        // ];
+        if (app()->environment('local')) { // deja pasar la ip si esta en el entorno local
+            return $next($request);
+        }
+        
         $allowedIps = AccessIp::pluck('numero_ip')->toArray();
      
         $ip = $request->ip(true);
