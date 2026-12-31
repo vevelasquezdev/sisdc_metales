@@ -824,7 +824,7 @@
             </tr>
         </table>
         @if (!empty($qr_pago))
-            <img src="{{ public_path('Storage/info_locales/' . basename($qr_pago)) }}" width="100" style="position: absolute; left:82%; top:780px">
+            <img src="{{ public_path('storage/info_locales/' . basename($qr_pago)) }}" width="100" style="position: absolute; left:82%; top:780px">
         @endif
 
 
