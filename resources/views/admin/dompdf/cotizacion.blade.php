@@ -507,7 +507,7 @@
                 {{-- Logo DC Metales --}}
                 <td class="w-50" style="vertical-align:bottom;">
 
-                    <img class="header_image" src="{{ asset('smartadmin/dist/img/logo_png.png') }}" width="200">
+                    <img class="header_image" src="{{ public_path('smartadmin/dist/img/logo_png.png') }}" width="200">
 
                     <div style="position: absolute; left: 45px; top: 93px; font-size: 10pt; color:#005AE6; font-weight:bold;">
                         {{ $info_local->link_web ?? '' }}
@@ -718,7 +718,7 @@
         {{-- FILA 1: Imagen referencial al 100% del ancho --}}
         <div class="img-ref-box" style="width:100%; height:200px;">
             @if (!empty($imagen_referencial))
-                <img src="{{ asset($imagen_referencial) }}" alt="Imagen referencial">
+                <img src="{{ public_path($imagen_referencial) }}" alt="Imagen referencial">
             @else
                 <br><br><br>Sin imagen
             @endif
@@ -824,7 +824,7 @@
             </tr>
         </table>
         @if (!empty($qr_pago))
-            <img src="{{ asset('storage/info_locales/' . basename($qr_pago)) }}" width="100" style="position: absolute; left:82%; top:780px">
+            <img src="{{ public_path('Storage/info_locales/' . basename($qr_pago)) }}" width="100" style="position: absolute; left:82%; top:780px">
         @endif
 
 

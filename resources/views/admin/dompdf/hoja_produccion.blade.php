@@ -270,7 +270,7 @@
             <tr>
                 {{-- Logo --}}
                 <td style="width:22%; vertical-align:middle;">
-                    <img src="{{ asset('smartadmin/dist/img/logo_png.png') }}" width="110" style="padding-left:4px;">
+                    <img src="{{ public_path('smartadmin/dist/img/logo_png.png') }}" width="110" style="padding-left:4px;">
                 </td>
                 {{-- Título --}}
                 <td style="width:56%; vertical-align:middle;">
@@ -410,7 +410,7 @@
             <tr>
                 <td style="width:78%;">
                     <table border="0" cellpadding="0" cellspacing="2">
-                        @foreach($info_locales as $index => $info_local)
+                        @foreach ($info_locales as $index => $info_local)
                             <tr>
                                 <td style="padding-right:3px; vertical-align:top;">
                                     <div style="width:7px; height:7px; background:#CC1E1E; border-radius:50% 50% 50% 0; display:inline-block;"></div>

@@ -263,7 +263,7 @@
     <table class="header">
         <tr>
             <td>
-                <img class="logo" src="{{ asset('smartadmin/dist/img/logo_png.png') }}">
+                <img class="logo" src="{{ public_path('smartadmin/dist/img/logo_png.png') }}">
                 <div class="website">{{ $info_local->link_web ?? '' }}</div>
             </td>
             <td>
